@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="amber" data-view="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evening Desk | Lo-Fi Pomodoro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed Theme Artwork Layers (smooth crossfade on theme change) -->
+  <div class="scene-backdrop" id="scene-backdrop" data-component="scene-backdrop" aria-hidden="true">
+    <div class="scene-layer scene-amber is-visible" data-scene="amber"></div>
+    <div class="scene-layer scene-matcha" data-scene="matcha"></div>
+    <div class="scene-layer scene-clay" data-scene="clay"></div>
+    <div class="scene-layer scene-plum" data-scene="plum"></div>
+    <div class="scene-scrim"></div>
+  </div>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app-shell" data-component="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar" id="top-bar" data-section="header">
+      <div class="brand" id="brand" data-component="brand">
+        <span class="brand-lamp" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <h1 class="brand-title" id="brand-title">Evening Desk</h1>
+          <span class="brand-subtitle" id="brand-subtitle">Rainy amber lamp &amp; late focus</span>
+        </div>
+      </div>
+
+      <div class="top-controls" data-component="header-controls">
+        <!-- View Mode Buttons: Glass & Zen -->
+        <div class="view-mode-group" id="view-mode-group" data-component="view-mode-controls" role="group" aria-label="View modes">
+          <button
+            type="button"
+            class="view-pill-btn"
+            id="glass-mode-btn"
+            data-view-toggle="glass"
+            aria-pressed="false"
+            title="Toggle faded glass clouds to see more artwork"
+          >
+            Glass
+          </button>
+          <button
+            type="button"
+            class="view-pill-btn"
+            id="zen-mode-btn"
+            data-view-toggle="zen"
+            aria-pressed="false"
+            title="Hide cards and keep a minimal floating timer pill"
+          >
+            Zen
+          </button>
+        </div>
+
+        <!-- Mood / Theme Accent Switcher -->
+        <fieldset class="theme-switcher" id="theme-switcher" data-component="theme-switcher">
+          <legend class="sr-only">Scene and mood theme</legend>
+          <label class="theme-swatch" title="Evening Desk (Amber)">
+            <input type="radio" name="theme" value="amber" checked aria-label="Evening Desk theme" />
+            <span class="swatch-dot swatch-amber"></span>
+          </label>
+          <label class="theme-swatch" title="Zen Cafe (Matcha)">
+            <input type="radio" name="theme" value="matcha" aria-label="Zen Cafe theme" />
+            <span class="swatch-dot swatch-matcha"></span>
+          </label>
+          <label class="theme-swatch" title="Sunset Terrace (Clay)">
+            <input type="radio" name="theme" value="clay" aria-label="Sunset Terrace theme" />
+            <span class="swatch-dot swatch-clay"></span>
+          </label>
+          <label class="theme-swatch" title="Midnight Lounge (Plum)">
+            <input type="radio" name="theme" value="plum" aria-label="Midnight Lounge theme" />
+            <span class="swatch-dot swatch-plum"></span>
+          </label>
+        </fieldset>
+
+        <!-- Master Sound Toggle -->
+        <button
+          type="button"
+          class="icon-toggle"
+          id="master-sound-btn"
+          data-component="master-sound-toggle"
+          aria-pressed="true"
+          aria-label="Toggle all audio"
+          title="Mute or unmute all audio"
+        >
+          <svg class="icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="icon-toggle-label" id="master-sound-label">Sound on</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace" data-section="workspace">
+      <!-- Left Column: Timer Stage + Quick Notes -->
+      <div class="left-column" id="left-column" data-section="left-column">
+        <section class="panel timer-panel" id="timer-panel" data-section="timer" aria-label="Pomodoro timer">
+          <!-- Mode Switcher -->
+          <div class="mode-switcher" id="mode-switcher" data-component="mode-switcher" role="tablist" aria-label="Timer mode">
+            <button
+              type="button"
+              class="mode-tab is-active"
+              role="tab"
+              aria-selected="true"
+              data-mode="focus"
+              id="mode-focus"
+            >
+              Focus
+            </button>
+            <button
+              type="button"
+              class="mode-tab"
+              role="tab"
+              aria-selected="false"
+              data-mode="shortBreak"
+              id="mode-short-break"
+            >
+              Short break
+            </button>
+            <button
+              type="button"
+              class="mode-tab"
+              role="tab"
+              aria-selected="false"
+              data-mode="longBreak"
+              id="mode-long-break"
+            >
+              Long break
+            </button>
+          </div>
+
+          <!-- Countdown Ring -->
+          <div class="timer-ring-wrap" id="timer-ring-wrap" data-component="countdown-ring">
+            <svg class="timer-ring" viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="ring-track" cx="140" cy="140" r="122" />
+              <circle class="ring-progress" id="ring-progress" cx="140" cy="140" r="122" />
+            </svg>
+
+            <div class="timer-readout" data-component="timer-readout">
+              <span class="timer-status" id="timer-status">Ready to focus</span>
+              <time class="timer-digits" id="timer-display" aria-live="off">25:00</time>
+              <p class="active-task-preview" id="active-task-preview">Select a task to pin it here</p>
+            </div>
+          </div>
+
+          <!-- 4-Round Session Dots -->
+          <div class="session-rounds" id="session-rounds" data-component="session-rounds" aria-label="Session progress">
+            <div class="round-dots" id="round-dots" role="group" aria-label="Completed focus rounds">
+              <span class="round-dot" data-round="1" aria-label="Round 1"></span>
+              <span class="round-dot" data-round="2" aria-label="Round 2"></span>
+              <span class="round-dot" data-round="3" aria-label="Round 3"></span>
+              <span class="round-dot" data-round="4" aria-label="Round 4"></span>
+            </div>
+            <span class="round-caption" id="round-caption">Round 1 of 4</span>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="timer-controls" id="timer-controls" data-component="timer-controls">
+            <button
+              type="button"
+              class="btn-secondary"
+              id="reset-btn"
+              data-action="reset"
+              aria-label="Reset timer"
+              title="Reset timer (R)"
+            >
+              Reset
+            </button>
+
+            <button
+              type="button"
+              class="btn-primary"
+              id="start-pause-btn"
+              data-action="toggle-timer"
+              title="Start or pause timer (Space)"
+            >
+              Start focus
+            </button>
+
+            <button
+              type="button"
+              class="btn-secondary"
+              id="skip-btn"
+              data-action="skip"
+              aria-label="Skip to next phase"
+              title="Skip to next session"
+            >
+              Skip
+            </button>
+          </div>
+
+          <!-- Customizable Durations Drawer -->
+          <details class="durations-drawer" id="durations-drawer" data-component="durations-settings">
+            <summary class="drawer-summary">
+              <span>Session durations</span>
+              <span class="drawer-summary-value" id="durations-summary">25 / 5 / 15 min</span>
+            </summary>
+
+            <div class="durations-body">
+              <div class="duration-grid">
+                <label class="duration-field" for="input-focus">
+                  <span>Focus (min)</span>
+                  <input type="number" id="input-focus" min="1" max="120" value="25" />
+                </label>
+                <label class="duration-field" for="input-short">
+                  <span>Short break</span>
+                  <input type="number" id="input-short" min="1" max="60" value="5" />
+                </label>
+                <label class="duration-field" for="input-long">
+                  <span>Long break</span>
+                  <input type="number" id="input-long" min="1" max="90" value="15" />
+                </label>
+              </div>
+
+              <div class="drawer-footer">
+                <label class="switch-row" for="auto-start-toggle">
+                  <input type="checkbox" id="auto-start-toggle" />
+                  <span>Auto-start next session</span>
+                </label>
+                <button type="button" class="text-btn" id="reset-defaults-btn">Restore defaults</button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Quick Side Notes Scratchpad -->
+        <section class="panel notes-panel" id="notes-panel" data-section="quick-notes" aria-label="Quick notes">
+          <div class="panel-header">
+            <h2 class="panel-title">Quick notes</h2>
+            <div class="panel-actions">
+              <span class="panel-meta" id="notes-status">Saved locally</span>
+              <button type="button" class="text-btn" id="clear-notes-btn" hidden>Clear</button>
+            </div>
+          </div>
+          <label class="sr-only" for="quick-notes-input">Quick scratchpad notes</label>
+          <textarea
+            id="quick-notes-input"
+            class="quick-notes-input"
+            rows="4"
+            placeholder="Drop a quick thought, snippet, or reminder here..."
+          ></textarea>
+        </section>
+      </div>
+
+      <!-- Right Column: Tasks & Lo-Fi Beat Mixer -->
+      <aside class="side-column" id="side-column" data-section="side-panels">
+        <!-- Focus Task List -->
+        <section class="panel tasks-panel" id="tasks-panel" data-section="tasks" aria-label="Focus task list">
+          <div class="panel-header">
+            <h2 class="panel-title">Focus tasks</h2>
+            <span class="panel-meta" id="task-counter">0 left</span>
+          </div>
+
+          <form class="task-form" id="task-form" data-component="task-form">
+            <label class="sr-only" for="task-input">Add a focus task</label>
+            <input
+              type="text"
+              id="task-input"
+              class="task-input"
+              placeholder="Add a task for this session..."
+              maxlength="120"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-add" id="add-task-btn">Add</button>
+          </form>
+
+          <ul class="task-list" id="task-list" data-component="task-list" aria-label="Tasks"></ul>
+
+          <div class="tasks-footer" id="tasks-footer">
+            <span class="tasks-hint">Click a task name to pin it to the timer</span>
+            <button type="button" class="text-btn" id="clear-done-btn" hidden>Clear completed</button>
+          </div>
+        </section>
+
+        <!-- Built-in Web Audio Lo-Fi Beat & Soundscape Mixer -->
+        <section class="panel audio-panel" id="audio-panel" data-section="soundscape" aria-label="Lo-fi beat and soundscape">
+          <div class="panel-header">
+            <h2 class="panel-title" id="soundscape-title">Lo-fi beat mixer</h2>
+            <div class="panel-actions">
+              <button type="button" class="btn-mini" id="play-mix-btn" data-action="play-mix">
+                Play full mix
+              </button>
+              <button type="button" class="text-btn" id="test-chime-btn" data-action="test-chime">
+                Test chime
+              </button>
+            </div>
+          </div>
+
+          <div class="sound-rows" data-component="sound-controls">
+            <!-- Lo-Fi Drums (Kick, Snare, Swung Hats) -->
+            <div class="sound-row" data-sound="drums">
+              <div class="sound-info">
+                <label class="switch-row" for="drums-toggle">
+                  <input type="checkbox" id="drums-toggle" />
+                  <span>Lo-fi drums</span>
+                </label>
+                <span class="sound-desc">Dusty kick, brushy snare &amp; swung hats (76 BPM)</span>
+              </div>
+              <label class="volume-control" for="drums-volume">
+                <span class="sr-only">Lo-fi drums volume</span>
+                <input type="range" id="drums-volume" min="0" max="100" value="65" />
+              </label>
+            </div>
+
+            <!-- Warm Rhodes Chords -->
+            <div class="sound-row" data-sound="chords">
+              <div class="sound-info">
+                <label class="switch-row" for="chords-toggle">
+                  <input type="checkbox" id="chords-toggle" />
+                  <span>Rhodes chords</span>
+                </label>
+                <span class="sound-desc">Warm 4-bar jazzy electric piano loop</span>
+              </div>
+              <label class="volume-control" for="chords-volume">
+                <span class="sr-only">Rhodes chords volume</span>
+                <input type="range" id="chords-volume" min="0" max="100" value="55" />
+              </label>
+            </div>
+
+            <!-- Soft Rain -->
+            <div class="sound-row" data-sound="rain">
+              <div class="sound-info">
+                <label class="switch-row" for="rain-toggle">
+                  <input type="checkbox" id="rain-toggle" />
+                  <span>Soft rain</span>
+                </label>
+                <span class="sound-desc">Balanced raindrops &amp; light evening breeze</span>
+              </div>
+              <label class="volume-control" for="rain-volume">
+                <span class="sr-only">Soft rain volume</span>
+                <input type="range" id="rain-volume" min="0" max="100" value="40" />
+              </label>
+            </div>
+
+            <!-- Vinyl Crackle -->
+            <div class="sound-row" data-sound="vinyl">
+              <div class="sound-info">
+                <label class="switch-row" for="vinyl-toggle">
+                  <input type="checkbox" id="vinyl-toggle" />
+                  <span>Vinyl crackle</span>
+                </label>
+                <span class="sound-desc">Warm turntable hiss &amp; soft dust pops</span>
+              </div>
+              <label class="volume-control" for="vinyl-volume">
+                <span class="sr-only">Vinyl crackle volume</span>
+                <input type="range" id="vinyl-volume" min="0" max="100" value="35" />
+              </label>
+            </div>
+
+            <!-- Completion Chime -->
+            <div class="sound-row" data-sound="chime">
+              <div class="sound-info">
+                <label class="switch-row" for="chime-toggle">
+                  <input type="checkbox" id="chime-toggle" checked />
+                  <span>Completion chime</span>
+                </label>
+                <span class="sound-desc">Soft warm bell chord at session end</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Floating Zen Mode Timer Pill -->
+  <div class="zen-pill" id="zen-pill" data-component="zen-timer-pill" role="region" aria-label="Minimal timer">
+    <span class="zen-dot" aria-hidden="true"></span>
+    <span class="zen-mode-label" id="zen-mode-label">Focus</span>
+    <time class="zen-digits" id="zen-digits">25:00</time>
+    <button type="button" class="zen-action-btn" id="zen-play-btn" aria-label="Start or pause timer">
+      Start
+    </button>
+    <button type="button" class="zen-exit-btn" id="zen-exit-btn" aria-label="Exit zen mode" title="Exit zen mode (Esc)">
+      Exit
+    </button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
